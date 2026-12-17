@@ -38,6 +38,9 @@
 #include <thread>
 #include <utility>
 
+#include "AiuptiActivityFilter.h"
+
+
 namespace KINETO_NAMESPACE {
 
 constexpr size_t kBufSize(32 * 1024 * 1024);
@@ -210,22 +213,28 @@ void AiuptiActivityApi::bufferCompleted(uint8_t* buffer, size_t size,
 #endif
 
 void AiuptiActivityApi::enableAiuptiActivities(
-    const std::set<libkineto::ActivityType>& selected_activities) {
+    const std::set<libkineto::ActivityType>& selected_activities, uint32_t eventMask) {
 #ifdef HAS_AIUPTI
   AIUPTI_CALL(aiuptiActivityRegisterCallbacks(bufferRequestedTrampoline,
                                               bufferCompletedTrampoline));
+  const bool needOther = AiuptiActivityFilter::needsOtherKinds(eventMask);
   bool activityEnabled = false;
   for (const auto& activity : selected_activities) {
     if (activity == libkineto::ActivityType::GPU_MEMCPY) {
+
+      if (needOther){
       AIUPTI_CALL(aiuptiActivityEnable(AIUPTI_ACTIVITY_KIND_MEMCPY));
       AIUPTI_CALL(aiuptiActivityEnable(AIUPTI_ACTIVITY_KIND_MEMCPY2));
       AIUPTI_CALL(aiuptiActivityEnable(AIUPTI_ACTIVITY_KIND_SYNCHRONIZATION));
+      }
       activityEnabled = true;
     }
     if (activity == libkineto::ActivityType::GPU_MEMSET) {
       // memset requires memory be also enabled
+      if (needOther){
       AIUPTI_CALL(aiuptiActivityEnable(AIUPTI_ACTIVITY_KIND_MEMORY));
       AIUPTI_CALL(aiuptiActivityEnable(AIUPTI_ACTIVITY_KIND_MEMSET));
+    }
       activityEnabled = true;
     }
     if (activity == libkineto::ActivityType::CONCURRENT_KERNEL) {
@@ -238,7 +247,9 @@ void AiuptiActivityApi::enableAiuptiActivities(
       activityEnabled = true;
     }
     if (activity == libkineto::ActivityType::PRIVATEUSE1_DRIVER) {
+      if (needOther){
       AIUPTI_CALL(aiuptiActivityEnable(AIUPTI_ACTIVITY_KIND_DRIVER));
+      }
       activityEnabled = true;
     }
   }
@@ -268,19 +279,28 @@ void AiuptiActivityApi::enableAiuptiActivities(
 }
 
 void AiuptiActivityApi::disablePtiActivities(
-    const std::set<libkineto::ActivityType>& selected_activities) {
+    const std::set<libkineto::ActivityType>& selected_activities, uint32_t eventMask) {
 #ifdef HAS_AIUPTI
   bool activityDisabled = false;
+const bool needOther = AiuptiActivityFilter::needsOtherKinds(eventMask);
   for (const auto& activity : selected_activities) {
     if (activity == libkineto::ActivityType::GPU_MEMCPY) {
+
+      if (needOther) {
+ 
       AIUPTI_CALL(aiuptiActivityDisable(AIUPTI_ACTIVITY_KIND_MEMCPY));
       AIUPTI_CALL(aiuptiActivityDisable(AIUPTI_ACTIVITY_KIND_MEMCPY2));
       AIUPTI_CALL(aiuptiActivityDisable(AIUPTI_ACTIVITY_KIND_SYNCHRONIZATION));
+
+      }
       activityDisabled = true;
     }
     if (activity == libkineto::ActivityType::GPU_MEMSET) {
+
+      if (needOther) {
       AIUPTI_CALL(aiuptiActivityDisable(AIUPTI_ACTIVITY_KIND_MEMORY));
       AIUPTI_CALL(aiuptiActivityDisable(AIUPTI_ACTIVITY_KIND_MEMSET));
+      }
       activityDisabled = true;
     }
     if (activity == libkineto::ActivityType::CONCURRENT_KERNEL) {
@@ -293,7 +313,9 @@ void AiuptiActivityApi::disablePtiActivities(
       activityDisabled = true;
     }
     if (activity == libkineto::ActivityType::PRIVATEUSE1_DRIVER) {
+      if (needOther) {
       AIUPTI_CALL(aiuptiActivityDisable(AIUPTI_ACTIVITY_KIND_DRIVER));
+      }
       activityDisabled = true;
     }
   }

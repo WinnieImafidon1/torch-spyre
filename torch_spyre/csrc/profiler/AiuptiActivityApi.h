@@ -33,6 +33,8 @@
 
 #include "AiuptiActivityBuffer.h"
 #include "AiuptiProfilerMacros.h"
+#include "AiuptiActivityFilter.h"
+
 
 namespace KINETO_NAMESPACE {
 
@@ -54,9 +56,11 @@ class AiuptiActivityApi {
   static void popCorrelationID(CorrelationFlowType type);
 
   void enableAiuptiActivities(
-      const std::set<libkineto::ActivityType>& selected_activities);
+      const std::set<libkineto::ActivityType>& selected_activities, uint32_t eventMask);
+   
   void disablePtiActivities(
-      const std::set<libkineto::ActivityType>& selected_activities);
+      const std::set<libkineto::ActivityType>& selected_activities, uint32_t eventMask);
+
   void clearActivities();
 
   virtual std::unique_ptr<AiuptiActivityBufferDeque> activityBuffers();

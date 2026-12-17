@@ -99,6 +99,8 @@ class AiuptiActivityProfilerSession
 
   int64_t profilerStartTs_{0};
   int64_t profilerEndTs_{0};
+  uint32_t eventMask_{0};
+
   std::unordered_map<int64_t, int64_t> cpuCorrelationMap_;
   std::unordered_set<uint32_t> deviceActivityIds_;
   std::unordered_set<uint32_t> launchActivityIds_;

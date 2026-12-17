@@ -25,7 +25,7 @@
 #include "AiuptiActivityProfiler.h"
 
 #include <libaiupti/aiupti_runtime_cbid.h>
-
+#include <cstdlib>       
 #include <chrono>
 #include <cstring>
 #include <map>
@@ -34,8 +34,11 @@
 #include <string>
 #include <utility>
 #include <vector>
+#include <iostream>
+
 
 #include "AiuptiActivityApi.h"
+#include "AiuptiActivityFilter.h"
 
 namespace KINETO_NAMESPACE {
 
@@ -51,6 +54,9 @@ AiuptiActivityProfilerSession::AiuptiActivityProfilerSession(
     const std::set<libkineto::ActivityType>& activity_types)
     : api_(api), config_(config.clone()), activity_types_(activity_types) {
   api_.setMaxBufferSize(config_->activitiesMaxGpuBufferSize());
+  eventMask_ = AiuptiActivityFilter::parseEventFilter(
+      std::getenv("SPYRE_FILTER_PROFILER_EVENTS"));
+ // std::cerr << "event mask = " << eventMask_ << "\n";
 }
 
 AiuptiActivityProfilerSession::~AiuptiActivityProfilerSession() {
@@ -61,14 +67,14 @@ AiuptiActivityProfilerSession::~AiuptiActivityProfilerSession() {
 void AiuptiActivityProfilerSession::start() {
   profilerStartTs_ =
       libkineto::timeSinceEpoch(std::chrono::high_resolution_clock::now());
-  api_.enableAiuptiActivities(activity_types_);
+  api_.enableAiuptiActivities(activity_types_, eventMask_);
 }
 
 void AiuptiActivityProfilerSession::stop() {
   profilerEndTs_ =
       libkineto::timeSinceEpoch(std::chrono::high_resolution_clock::now());
   api_.clearActivities();
-  api_.disablePtiActivities(activity_types_);
+  api_.disablePtiActivities(activity_types_, eventMask_);
 }
 
 void AiuptiActivityProfilerSession::processTrace(

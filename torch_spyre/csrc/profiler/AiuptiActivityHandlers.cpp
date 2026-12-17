@@ -35,6 +35,7 @@
 #include <vector>
 
 #include "AiuptiActivityProfiler.h"
+#include "AiuptiActivityFilter.h"
 #include "kernel_provenance_registry.h"
 
 namespace KINETO_NAMESPACE {
@@ -1082,6 +1083,10 @@ void AiuptiActivityProfilerSession::handleMemsetActivity(
 
 void AiuptiActivityProfilerSession::handlePtiActivity(
     const AIUpti_Activity* record, libkineto::ActivityLogger* logger) {
+    uint32_t eventFilterLabel = AiuptiActivityFilter::categoryOfRecord(record);
+    if (!(eventFilterLabel & eventMask_)){
+        return;
+    }
   switch (record->kind) {
     case (uint8_t)AIUPTI_ACTIVITY_KIND_THREAD:
       // Names were collected by the prepass; metadata is not a timeline span.
