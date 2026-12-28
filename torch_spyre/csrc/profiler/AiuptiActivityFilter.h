@@ -69,6 +69,8 @@ namespace KINETO_NAMESPACE{
             while (std::getline(stream, user_env_event_filter, ',')) {
                 if (user_env_event_filter == "compute"){
                     mask |= compute_events;
+                    LOG(INFO) << "Successfully filtering on compute events";
+
                 } else if (!user_env_event_filter.empty()) {
                     // Empty tokens (e.g. a trailing comma) are harmless; skip them quietly.
                     if (!rejected.empty()) rejected += ", ";
